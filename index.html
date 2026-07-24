@@ -273,7 +273,7 @@
   <div class="gate-card">
     <p class="eyebrow">ขั้นตอนที่ 1</p>
     <h2>ระบุชื่อเล่นของคุณ</h2>
-    <p class="desc">ใช้ชื่อเล่นเดียวกันทุกครั้งที่เข้าใช้งาน เพื่อให้คุณสามารถยกเลิกการจองของตัวเองภายหลังได้ เช่น <b>นานา</b>, <b>ศอ</b></p>
+    <p class="desc">ใช้ชื่อเล่นเดียวกันทุกครั้งที่เข้าใช้งาน เพื่อให้คุณสามารถยกเลิกการจองของตัวเองภายหลังได้ เช่น <b>ฟลุ๊ค</b>, <b>วจ</b></p>
     <div class="field">
       <label for="nicknameInput">ชื่อเล่น</label>
       <input id="nicknameInput" type="text" maxlength="50" placeholder="เช่น นานา, ศอ" autocomplete="off" />
@@ -292,7 +292,7 @@
     <div class="intro">
       <p class="eyebrow">ขั้นตอนที่ 2</p>
       <h2>เลือกตึก ชั้น และตำแหน่งที่นอน</h2>
-      <p>แตะที่ตำแหน่งว่างเพื่อจอง หรือแตะตำแหน่งของคุณเอง (สีส้ม) เพื่อยกเลิกการจอง ระบบจะบันทึกข้อมูลลง Google Sheet โดยอัตโนมัติ</p>
+      <p>แตะที่ตำแหน่งว่างเพื่อจอง หรือแตะตำแหน่งของคุณเอง (สีส้ม) เพื่อยกเลิกการจอง ระบบจะบันทึกข้อมูลอัตโนมัติ</p>
       <div class="legend">
         <span><i class="free"></i> ว่าง</span>
         <span><i class="taken"></i> จองแล้ว</span>
@@ -303,7 +303,7 @@
     <div class="tabs" id="tabs"></div>
     <div id="floorsWrap"></div>
   </main>
-  <footer>สร้างด้วย Google Apps Script + GitHub Pages · ข้อมูลถูกบันทึกใน Google Sheet ของทีมงาน</footer>
+  <footer>ระบบชั่วคราวเท่านั้น</footer>
 </div>
 
 <div id="toast"></div>
@@ -562,7 +562,7 @@ function applyBookingState(){
 function onSlotClick(floor, bedId, meta){
   const existing = bookingsMap[bedId];
   if (existing && existing.nickname !== currentNickname){
-    showToast(`ตำแหน่งนี้ถูกจองแล้วโดย "${existing.nickname}"`, true);
+    showToast(`ตำแหน่งนี้ถูกจองแล้ว`, true);
     return;
   }
   const label = meta.position ? `เตียง ${meta.bedNumber} (${meta.position === 'B' ? 'บน' : 'ล่าง'})` :
