@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ระบบจองที่นอน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16202b;
+    --paper:#f3f1ea;
+    --card:#ffffff;
+    --line:#dedad0;
+    --blue:#1c76b4;
+    --blue-dark:#124f78;
+    --teal:#0e9c8f;
+    --teal-dark:#0a6f65;
+    --indigo:#3d4fc4;
+    --indigo-dark:#2a349a;
+    --seafoam:#16a394;
+    --seafoam-dark:#0f7568;
+    --free:#ffffff;
+    --taken:#c7c2b6;
+    --mine:#ffb347;
+    --danger:#c0392b;
+    --radius:16px;
+    --shadow: 0 10px 30px rgba(20,20,10,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 90% -10%, rgba(28,118,180,0.10), transparent 60%),
+      radial-gradient(1000px 500px at -10% 10%, rgba(14,156,143,0.10), transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans Thai', system-ui, sans-serif;
+    min-height:100vh;
+  }
+  .display{font-family:'Space Grotesk','Noto Sans Thai',sans-serif;}
+
+  /* ---------- Top bar ---------- */
+  header.topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px clamp(16px,5vw,48px);
+    border-bottom:1px solid var(--line);
+    background:rgba(243,241,234,0.85);
+    backdrop-filter:blur(6px);
+    position:sticky;top:0;z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .mark{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(135deg,var(--blue),var(--teal));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:700;font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+  }
+  .brand h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;}
+  .brand p{margin:0;font-size:12px;color:#6b7178;}
+  .who{display:flex;align-items:center;gap:10px;font-size:13px;}
+  .who .pill{
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-weight:600;display:flex;align-items:center;gap:8px;
+  }
+  .who .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--seafoam);}
+  .who button{
+    border:none;background:transparent;color:#8a8f95;font-size:12px;
+    cursor:pointer;text-decoration:underline;padding:4px;
+  }
+
+  main{max-width:1180px;margin:0 auto;padding:0 clamp(16px,5vw,48px) 80px;}
+
+  /* ---------- Gate (step 1) ---------- */
+  #gate{
+    min-height:calc(100vh - 82px);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  .gate-card{
+    max-width:460px;width:100%;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:40px 36px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .gate-card::before{
+    content:"";position:absolute;top:-60px;right:-60px;width:180px;height:180px;
+    border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));opacity:.15;
+  }
+  .eyebrow{
+    font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--blue-dark);margin:0 0 10px;
+  }
+  .gate-card h2{margin:0 0 8px;font-size:26px;font-weight:800;}
+  .gate-card p.desc{margin:0 0 26px;color:#5b6067;font-size:14px;line-height:1.7;}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:#3a3f45;}
+  .field input{
+    width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);
+    font-size:16px;font-family:inherit;background:#fbfaf6;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(28,118,180,.12);}
+  .field .hint{font-size:12px;color:#9096a0;margin-top:6px;}
+  .gate-actions{margin-top:22px;}
+  .btn-primary{
+    width:100%;padding:15px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,var(--blue),var(--teal));
+    color:#fff;font-weight:700;font-size:15px;cursor:pointer;
+    font-family:inherit;letter-spacing:.2px;
+    box-shadow:0 8px 20px rgba(28,118,180,.25);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(28,118,180,.32);}
+  .btn-primary:active{transform:translateY(0);}
+  .gate-error{color:var(--danger);font-size:13px;margin-top:10px;min-height:16px;}
+
+  /* ---------- App body ---------- */
+  #app{display:none;}
+  .intro{padding:34px 0 18px;}
+  .intro .eyebrow{margin-bottom:6px;}
+  .intro h2{font-size:30px;margin:0 0 8px;font-weight:800;}
+  .intro p{margin:0;color:#5b6067;font-size:14.5px;max-width:640px;line-height:1.7;}
+
+  .legend{
+    display:flex;gap:18px;flex-wrap:wrap;margin:20px 0 8px;font-size:12.5px;color:#4c5157;
+  }
+  .legend span{display:inline-flex;align-items:center;gap:7px;}
+  .legend i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1.5px solid var(--line);}
+  .legend i.free{background:#fff;}
+  .legend i.taken{background:var(--taken);border-color:var(--taken);}
+  .legend i.mine{background:var(--mine);border-color:var(--mine);}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 26px;}
+  .tab{
+    padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--card);font-size:13px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;gap:8px;color:#3a3f45;
+    transition:all .15s ease;
+  }
+  .tab .tag{
+    font-size:10.5px;padding:2px 8px;border-radius:999px;color:#fff;font-weight:700;
+  }
+  .tab.active{border-color:transparent;color:#fff;}
+  .tab .count{opacity:.85;font-weight:500;}
+
+  .floor-section{display:none;}
+  .floor-section.active{display:block;animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .floor-card{
+    border-radius:26px;padding:clamp(20px,3vw,34px);color:#fff;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .floor-card .watermark{
+    position:absolute;font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:230px;line-height:1;opacity:.08;right:-10px;bottom:-60px;user-select:none;pointer-events:none;
+  }
+  .floor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap;position:relative;z-index:1;}
+  .floor-head h3{margin:0 0 4px;font-size:22px;font-weight:800;}
+  .floor-head p{margin:0;font-size:13px;opacity:.9;}
+  .floor-stats{
+    background:rgba(255,255,255,.16);border-radius:14px;padding:10px 16px;
+    font-size:12.5px;text-align:right;backdrop-filter:blur(4px);
+  }
+  .floor-stats b{font-size:18px;display:block;font-family:'Space Grotesk',sans-serif;}
+
+  .room-group{position:relative;z-index:1;margin-bottom:20px;}
+  .room-group .room-label{
+    font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+    opacity:.85;margin:0 0 10px 2px;
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;}
+  .grid.bunkgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));}
+
+  .slot{
+    background:rgba(255,255,255,.94);color:var(--ink);border-radius:12px;
+    padding:8px;text-align:center;cursor:pointer;border:2px solid transparent;
+    transition:transform .1s ease, box-shadow .1s ease;
+    font-size:12px;font-weight:600;user-select:none;
+  }
+  .slot:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.18);}
+  .slot .num{
+    font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;
+    display:block;margin-bottom:2px;
+  }
+  .slot.taken{background:var(--taken);color:#5c584f;cursor:default;}
+  .slot.taken:hover{transform:none;box-shadow:none;}
+  .slot.mine{background:var(--mine);color:#4a2e00;}
+  .slot .name{
+    display:block;font-size:10.5px;font-weight:500;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;margin-top:2px;
+  }
+
+  .bunk{background:rgba(255,255,255,.94);border-radius:14px;overflow:hidden;}
+  .bunk .num-tag{
+    text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:13px;color:var(--ink);padding:6px 0 4px;background:rgba(0,0,0,.04);
+  }
+  .bunk .lvl{
+    padding:9px 6px;text-align:center;cursor:pointer;font-size:11.5px;font-weight:600;
+    color:var(--ink);border-top:1px solid #eee;
+  }
+  .bunk .lvl .letter{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;margin-right:4px;}
+  .bunk .lvl.taken{background:var(--taken);color:#5c584f;cursor:default;}
+  .bunk .lvl.mine{background:var(--mine);color:#4a2e00;}
+  .bunk .lvl:hover:not(.taken){background:rgba(0,0,0,.05);}
+
+  footer{
+    text-align:center;font-size:12px;color:#9096a0;padding:30px 16px 40px;
+  }
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;
+    font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;z-index:100;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  #toast.err{background:var(--danger);}
+
+  /* ---------- Confirm modal ---------- */
+  #modal-backdrop{
+    position:fixed;inset:0;background:rgba(15,15,10,.45);display:none;
+    align-items:center;justify-content:center;z-index:200;padding:20px;
+  }
+  #modal-backdrop.show{display:flex;}
+  .modal{
+    background:#fff;border-radius:20px;padding:28px;max-width:360px;width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);
+  }
+  .modal h4{margin:0 0 8px;font-size:18px;}
+  .modal p{margin:0 0 22px;font-size:13.5px;color:#5b6067;line-height:1.6;}
+  .modal-actions{display:flex;gap:10px;}
+  .modal-actions button{
+    flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--line);
+    font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;background:#fff;
+  }
+  .modal-actions .confirm{background:var(--blue);color:#fff;border-color:var(--blue);}
+  .modal-actions .confirm.danger{background:var(--danger);border-color:var(--danger);}
+
+  @media (max-width:600px){
+    .floor-stats{text-align:left;}
+    .modal{border-radius:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">JS</div>
+    <div>
+      <h1>ระบบจองที่นอน</h1>
+      <p>Doublebed / Onebed · ตึก A &amp; B</p>
+    </div>
+  </div>
+  <div class="who" id="whoBox" style="display:none;">
+    <div class="pill"><span class="dot"></span><span id="whoName"></span></div>
+    <button id="switchUserBtn">เปลี่ยนชื่อ</button>
+  </div>
+</header>
+
+<!-- ===== Step 1: ระบุชื่อเล่น ===== -->
+<div id="gate">
+  <div class="gate-card">
+    <p class="eyebrow">ขั้นตอนที่ 1</p>
+    <h2>ระบุชื่อเล่นของคุณ</h2>
+    <p class="desc">ใช้ชื่อเล่นเดียวกันทุกครั้งที่เข้าใช้งาน เพื่อให้คุณสามารถยกเลิกการจองของตัวเองภายหลังได้ เช่น <b>นานา</b>, <b>ศอ</b></p>
+    <div class="field">
+      <label for="nicknameInput">ชื่อเล่น</label>
+      <input id="nicknameInput" type="text" maxlength="50" placeholder="เช่น นานา, ศอ" autocomplete="off" />
+      <p class="hint">ไม่ต้องใส่นามสกุลหรือชื่อจริง</p>
+    </div>
+    <div class="gate-actions">
+      <button class="btn-primary" id="enterBtn">เข้าสู่ระบบจอง</button>
+      <p class="gate-error" id="gateError"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== App ===== -->
+<div id="app">
+  <main>
+    <div class="intro">
+      <p class="eyebrow">ขั้นตอนที่ 2</p>
+      <h2>เลือกตึก ชั้น และตำแหน่งที่นอน</h2>
+      <p>แตะที่ตำแหน่งว่างเพื่อจอง หรือแตะตำแหน่งของคุณเอง (สีส้ม) เพื่อยกเลิกการจอง ระบบจะบันทึกข้อมูลลง Google Sheet โดยอัตโนมัติ</p>
+      <div class="legend">
+        <span><i class="free"></i> ว่าง</span>
+        <span><i class="taken"></i> จองแล้ว</span>
+        <span><i class="mine"></i> ของฉัน</span>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="floorsWrap"></div>
+  </main>
+  <footer>สร้างด้วย Google Apps Script + GitHub Pages · ข้อมูลถูกบันทึกใน Google Sheet ของทีมงาน</footer>
+</div>
+
+<div id="toast"></div>
+
+<div id="modal-backdrop">
+  <div class="modal">
+    <h4 id="modalTitle"></h4>
+    <p id="modalDesc"></p>
+    <div class="modal-actions">
+      <button id="modalCancel">ยกเลิก</button>
+      <button id="modalConfirm" class="confirm">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ตั้งค่า: วาง URL ของ Google Apps Script Web App ที่ deploy แล้ว
+   ========================================================= */
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsKL-i9O7IFultgvnOw1neKgchcf_Ml9EUrfvPSaNaakXsfAPxwwmMREMTNvSNfLaN/exec";
+
+/* =========================================================
+   โครงสร้างชั้น/ห้อง/ตำแหน่ง อ้างอิงจากผังเตียงทั้ง 4 ชั้น
+   ========================================================= */
+const FLOORS = [
+  {
+    id: "B87-4",
+    building: "ตึก B", floorNo: "ชั้น 4",
+    title: "ตึก B ชั้น 4",
+    subtitle: "เตียง 2 ชั้น (Doublebed) · 16 ตำแหน่ง · ผู้หญิง",
+    gender: "หญิง",
+    genderShort: "ญ",
+    color1: "var(--blue)", color2: "var(--blue-dark)",
+    tagColor: "var(--blue-dark)",
+    watermark: "B",
+    type: "bunk",
+    total: 16,
+    bunks: [1,2,3,4,5,6,7,8] // แต่ละเตียงมี A (ล่าง) และ B (บน)
+  },
+  {
+    id: "B87-3",
+    building: "ตึก B", floorNo: "ชั้น 3",
+    title: "ตึก B ชั้น 3",
+    subtitle: "เตียง 1 ชั้น มีฟูกให้ (Onebed) · 11 ตำแหน่ง · ผู้หญิง",
+    gender: "หญิง",
+    genderShort: "ญ",
+    color1: "var(--teal)", color2: "var(--teal-dark)",
+    tagColor: "var(--teal-dark)",
+    watermark: "B",
+    type: "single",
+    total: 11,
+    rooms: [ { room: "", count: 11 } ]
+  },
+  {
+    id: "A88-4",
+    building: "ตึก A", floorNo: "ชั้น 4",
+    title: "ตึก A ชั้น 4",
+    subtitle: "เตียง 1 ชั้น มีฟูกให้ (Onebed ห้องเสริม) · 15 ตำแหน่ง · ผู้ชาย",
+    gender: "ชาย",
+    genderShort: "ช",
+    color1: "var(--indigo)", color2: "var(--indigo-dark)",
+    tagColor: "var(--indigo-dark)",
+    watermark: "A",
+    type: "rooms",
+    total: 15,
+    rooms: [ { room: "C", count: 7 }, { room: "D", count: 8 } ]
+  },
+  {
+    id: "A88-3",
+    building: "ตึก A", floorNo: "ชั้น 3",
+    title: "ตึก A ชั้น 3",
+    subtitle: "เตียง 1 ชั้น สำรอง (Onebed ห้องปกติ) · 8 ตำแหน่ง · ผู้ชาย",
+    gender: "ชาย",
+    genderShort: "ช",
+    color1: "var(--seafoam)", color2: "var(--seafoam-dark)",
+    tagColor: "var(--seafoam-dark)",
+    watermark: "A",
+    type: "rooms",
+    total: 8,
+    rooms: [ { room: "A", count: 8 } ]
+  }
+];
+
+let currentNickname = "";
+let bookingsMap = {}; // bedId -> {nickname, ...}
+let activeFloorId = FLOORS[0].id;
+let pendingAction = null; // {mode:'book'|'cancel', bedId, floor, room, bedNumber, position}
+
+/* ---------------- Utilities ---------------- */
+function $(sel){ return document.querySelector(sel); }
+function $all(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+function showToast(msg, isErr){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.toggle('err', !!isErr);
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+async function api(action, params){
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PUT_YOUR') === 0){
+    showToast('ยังไม่ได้ตั้งค่า APPS_SCRIPT_URL ในไฟล์ index.html', true);
+    return { success:false, message:'no url configured' };
+  }
+  const url = new URL(APPS_SCRIPT_URL);
+  url.searchParams.set('action', action);
+  Object.keys(params || {}).forEach(k => url.searchParams.set(k, params[k]));
+  try{
+    const res = await fetch(url.toString(), { method:'GET' });
+    return await res.json();
+  }catch(err){
+    return { success:false, message:'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ: ' + err };
+  }
+}
+
+/* ---------------- Bed id helpers ---------------- */
+function bunkId(floorId, bedNumber, position){ return floorId + '-' + bedNumber + '-' + position; }
+function singleId(floorId, room, n){ return room ? (floorId + '-' + room + '-' + n) : (floorId + '-' + n); }
+
+/* ---------------- Build UI ---------------- */
+function buildTabs(){
+  const tabs = $('#tabs');
+  tabs.innerHTML = '';
+  FLOORS.forEach(f => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (f.id === activeFloorId ? ' active' : '');
+    btn.style.background = f.id === activeFloorId ? f.color1 : '';
+    btn.innerHTML = `${f.title} <span class="tag" style="background:${f.tagColor}">${f.genderShort}</span> <span class="count" data-count="${f.id}"></span>`;
+    btn.addEventListener('click', () => { activeFloorId = f.id; renderAll(); });
+    tabs.appendChild(btn);
+  });
+}
+
+function buildFloorSection(floor){
+  const section = document.createElement('section');
+  section.className = 'floor-section' + (floor.id === activeFloorId ? ' active' : '');
+  section.id = 'floor-' + floor.id;
+
+  const card = document.createElement('div');
+  card.className = 'floor-card';
+  card.style.background = `linear-gradient(155deg, ${floor.color1}, ${floor.color2})`;
+
+  const wm = document.createElement('div');
+  wm.className = 'watermark display';
+  wm.textContent = floor.watermark;
+  card.appendChild(wm);
+
+  const head = document.createElement('div');
+  head.className = 'floor-head';
+  head.innerHTML = `
+    <div>
+      <h3 class="display">${floor.title}</h3>
+      <p>${floor.subtitle}</p>
+    </div>
+    <div class="floor-stats">
+      <b><span data-free="${floor.id}">-</span> / ${floor.total}</b>
+      ตำแหน่งว่าง
+    </div>`;
+  card.appendChild(head);
+
+  if (floor.type === 'bunk'){
+    const wrap = document.createElement('div');
+    wrap.className = 'grid bunkgrid';
+    wrap.style.position='relative'; wrap.style.zIndex='1';
+    floor.bunks.forEach(bedNumber => {
+      const bunk = document.createElement('div');
+      bunk.className = 'bunk';
+      bunk.innerHTML = `<div class="num-tag">เตียง ${bedNumber}</div>`;
+      ['B','A'].forEach(pos => {
+        const lvl = document.createElement('div');
+        lvl.className = 'lvl';
+        lvl.dataset.bedid = bunkId(floor.id, bedNumber, pos);
+        lvl.innerHTML = `<span class="letter">${pos}</span>${pos === 'B' ? 'บน' : 'ล่าง'}`;
+        lvl.addEventListener('click', () => onSlotClick(floor, lvl.dataset.bedid, { room:'', bedNumber, position: pos }));
+        bunk.appendChild(lvl);
+      });
+      wrap.appendChild(bunk);
+    });
+    card.appendChild(wrap);
+  } else {
+    floor.rooms.forEach(r => {
+      const group = document.createElement('div');
+      group.className = 'room-group';
+      if (r.room){
+        const label = document.createElement('p');
+        label.className = 'room-label';
+        label.textContent = 'ห้อง ' + r.room;
+        group.appendChild(label);
+      }
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      for (let n = 1; n <= r.count; n++){
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        const bedId = singleId(floor.id, r.room, n);
+        slot.dataset.bedid = bedId;
+        slot.innerHTML = `<span class="num">${n}</span><span class="lbl">ที่นอน</span>`;
+        slot.addEventListener('click', () => onSlotClick(floor, bedId, { room: r.room, bedNumber: n, position: '' }));
+        grid.appendChild(slot);
+      }
+      group.appendChild(grid);
+      card.appendChild(group);
+    });
+  }
+
+  section.appendChild(card);
+  return section;
+}
+
+function renderAll(){
+  buildTabs();
+  const wrap = $('#floorsWrap');
+  wrap.innerHTML = '';
+  FLOORS.forEach(f => wrap.appendChild(buildFloorSection(f)));
+  applyBookingState();
+}
+
+function applyBookingState(){
+  FLOORS.forEach(floor => {
+    let freeCount = floor.total;
+    // bunk slots
+    $all('#floor-' + floor.id + ' .lvl').forEach(el => {
+      const bedId = el.dataset.bedid;
+      const b = bookingsMap[bedId];
+      el.classList.remove('taken','mine');
+      const nameSpan = el.querySelector('.owner'); if(nameSpan) nameSpan.remove();
+      if (b){
+        freeCount--;
+        el.classList.add(b.nickname === currentNickname ? 'mine' : 'taken');
+      }
+    });
+    // single/room slots
+    $all('#floor-' + floor.id + ' .slot').forEach(el => {
+      const bedId = el.dataset.bedid;
+      const b = bookingsMap[bedId];
+      el.classList.remove('taken','mine');
+      const lbl = el.querySelector('.lbl');
+      if (b){
+        freeCount--;
+        el.classList.add(b.nickname === currentNickname ? 'mine' : 'taken');
+        lbl.textContent = b.nickname;
+      } else {
+        lbl.textContent = 'ที่นอน';
+      }
+    });
+    const countTag = document.querySelector(`[data-count="${floor.id}"]`);
+    if (countTag) countTag.textContent = `(${freeCount} ว่าง)`;
+    const freeTag = document.querySelector(`[data-free="${floor.id}"]`);
+    if (freeTag) freeTag.textContent = freeCount;
+  });
+}
+
+/* ---------------- Interactions ---------------- */
+function onSlotClick(floor, bedId, meta){
+  const existing = bookingsMap[bedId];
+  if (existing && existing.nickname !== currentNickname){
+    showToast(`ตำแหน่งนี้ถูกจองแล้วโดย "${existing.nickname}"`, true);
+    return;
+  }
+  const label = meta.position ? `เตียง ${meta.bedNumber} (${meta.position === 'B' ? 'บน' : 'ล่าง'})` :
+                (meta.room ? `ห้อง ${meta.room} หมายเลข ${meta.bedNumber}` : `ตำแหน่งที่ ${meta.bedNumber}`);
+
+  if (existing){
+    pendingAction = { mode:'cancel', bedId, floor, meta };
+    $('#modalTitle').textContent = 'ยกเลิกการจอง?';
+    $('#modalDesc').textContent = `ยกเลิกการจอง ${floor.title} — ${label} ของคุณ`;
+    $('#modalConfirm').textContent = 'ยกเลิกการจอง';
+    $('#modalConfirm').className = 'confirm danger';
+  } else {
+    pendingAction = { mode:'book', bedId, floor, meta };
+    $('#modalTitle').textContent = 'ยืนยันการจอง';
+    $('#modalDesc').textContent = `จอง ${floor.title} — ${label} ด้วยชื่อเล่น "${currentNickname}"`;
+    $('#modalConfirm').textContent = 'ยืนยันการจอง';
+    $('#modalConfirm').className = 'confirm';
+  }
+  $('#modal-backdrop').classList.add('show');
+}
+
+$('#modalCancel').addEventListener('click', () => {
+  pendingAction = null;
+  $('#modal-backdrop').classList.remove('show');
+});
+
+$('#modalConfirm').addEventListener('click', async () => {
+  if (!pendingAction) return;
+  const { mode, bedId, floor, meta } = pendingAction;
+  $('#modal-backdrop').classList.remove('show');
+  $('#modalConfirm').disabled = true;
+
+  let res;
+  if (mode === 'book'){
+    res = await api('book', {
+      bedId, nickname: currentNickname, floor: floor.id,
+      room: meta.room, bedNumber: meta.bedNumber, position: meta.position, gender: floor.gender
+    });
+  } else {
+    res = await api('cancel', { bedId, nickname: currentNickname });
+  }
+  $('#modalConfirm').disabled = false;
+  pendingAction = null;
+
+  if (res.success){
+    showToast(res.message || (mode === 'book' ? 'จองสำเร็จ' : 'ยกเลิกสำเร็จ'));
+    await loadBookings();
+  } else {
+    showToast(res.message || 'เกิดข้อผิดพลาด', true);
+    await loadBookings();
+  }
+});
+
+/* ---------------- Data load ---------------- */
+async function loadBookings(){
+  const res = await api('getbookings', {});
+  bookingsMap = {};
+  if (res.success && Array.isArray(res.bookings)){
+    res.bookings.forEach(b => { bookingsMap[b.bedId] = b; });
+  } else if (!res.success){
+    showToast(res.message || 'โหลดข้อมูลไม่สำเร็จ', true);
+  }
+  applyBookingState();
+}
+
+/* ---------------- Gate (step 1) ---------------- */
+$('#enterBtn').addEventListener('click', enterApp);
+$('#nicknameInput').addEventListener('keydown', e => { if (e.key === 'Enter') enterApp(); });
+
+function enterApp(){
+  const val = $('#nicknameInput').value.trim();
+  if (!val){
+    $('#gateError').textContent = 'กรุณาระบุชื่อเล่นก่อนเข้าใช้งาน';
+    return;
+  }
+  currentNickname = val;
+  $('#gateError').textContent = '';
+  $('#gate').style.display = 'none';
+  $('#app').style.display = 'block';
+  $('#whoBox').style.display = 'flex';
+  $('#whoName').textContent = currentNickname;
+  renderAll();
+  loadBookings();
+  setInterval(loadBookings, 15000); // sync ทุก 15 วินาที
+}
+
+$('#switchUserBtn').addEventListener('click', () => {
+  currentNickname = '';
+  $('#nicknameInput').value = '';
+  $('#app').style.display = 'none';
+  $('#whoBox').style.display = 'none';
+  $('#gate').style.display = 'flex';
+  $('#nicknameInput').focus();
+});
+</script>
+</body>
+</html>
